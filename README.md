@@ -2,22 +2,23 @@
 
 **Trace the facts. Build lasting legal knowledge.**
 
-MatterLoom is a local workspace for organizing Chinese legal matter documents. It supports matter creation, multiple-file uploads, original-file storage, page-by-page PDF viewing, and structured information review with traceable quotations. The interface and sample materials are in Chinese.
+MatterLoom is a local workspace for organizing Chinese legal matter documents. It supports matter creation, multiple-file uploads, original-file storage, page-by-page PDF viewing, structured information review, and matter-scoped cross-document retrieval with traceable quotations. The interface and sample materials are in Chinese.
 
 ## Project status
 
-Version: **0.2.0**. This is a single-user development prototype.
+Version: **0.3.0**. This is a single-user development prototype.
 
-- Implemented: document ingestion and viewing; seven information categories; local candidate extraction; an optional GLM adapter; editing, confirmation, uncertainty, reversible removal, and revision history.
+- Implemented: document ingestion and viewing; structured extraction and review; cross-document Chinese keyword retrieval; optional GLM answers with validated source quotations; question history, feedback labels, and JSON export.
 - Included: **16 fictional sample documents** across two matters: 11 PDFs, including two image-only scans, and five DOCX files.
-- Verification: **48 automated data, extraction, review, and HTTP-handler tests passed**. JavaScript syntax checks passed. Real browser end-to-end operation has not yet been verified.
+- Verification: **73 automated tests passed**, including 25 new retrieval/Q&A and HTTP tests. JavaScript syntax checks passed. The local server and browser workflow were verified with fictional samples: retrieval, PDF/DOCX source navigation, feedback persistence, JSON export, matter isolation, stale-answer warnings, and existing fact extraction.
 - Local extraction: **129 pending candidates** from 14 readable sample documents; every stored quotation was found in its referenced source. Eleven predefined literal amount/date probes were found. These are operational checks, not precision, recall, or semantic correctness scores.
-- GLM: the adapter, response validation, and error paths were tested with simulated responses. No live GLM request or model-quality evaluation was performed.
+- Q&A development benchmark: **28 questions**, **39/42 readable source locations** retrieved (**36/42** in the initial run); **39/44** when two unavailable scan locations are included. **236 quotations** were checked verbatim. These are source-location checks, not answer-accuracy or semantic-support scores. [Results and observed failures](evaluation/results/local/report.md).
+- GLM: extraction and Q&A adapters, response validation, and error paths were tested with simulated responses. No live GLM request or model-quality evaluation was performed; local mode provides source passages without synthesized conclusions.
 - Sample ingestion: 14 documents completed text extraction; two scans retained their original pages and reported that OCR needed attention. These counts are parsing outcomes, not extraction-accuracy scores.
 - OCR: the optional Apple Vision helper compiled, but actual recognition failed in the implementation environment. Chinese OCR is not yet verified.
-- The initial implementation environment blocked local server startup. A local Git repository has since been initialized in the original workspace; the downloadable archive does not include Git metadata.
+- Local preview now starts successfully after enabling the necessary environment access. A local Git repository exists in the original workspace; the downloadable archive does not include Git metadata.
 
-Cross-document question answering, entity resolution, conflict reconciliation, timelines, calendar export, and fact-summary drafting remain planned features. This release collects facts across a matter but does not automatically resolve disagreements between documents.
+Entity resolution, automatic conflict reconciliation, timelines, calendar export, and fact-summary drafting remain planned. Q&A retrieves original document text within one matter. It does not treat edited review records as source truth or search across separate matters. Conflicting statements remain evidence to inspect.
 
 ## Quick start from the download
 
@@ -46,7 +47,7 @@ The original workspace already contains a `.venv` that uses the bundled Codex Py
 
 After dependencies are installed, macOS users can also double-click `启动律脉.command` to start the server. This launcher does not initialize Git.
 
-When upgrading an existing installation, stop the running service, install the updated dependencies, and restart it. Startup adds review tables to the existing database without replacing matters, documents, or original files. Keep the existing `data/` directory. Do not run different application versions against the same data directory simultaneously.
+When upgrading an existing installation, stop the running service, install the updated dependencies, and restart it. Startup adds any missing review and Q&A tables to the existing database without replacing matters, documents, or original files. Keep the existing `data/` directory. Do not run different application versions against the same data directory simultaneously.
 
 ## What the prototype does
 
@@ -81,7 +82,7 @@ Exact repeated candidates are skipped without overwriting human edits or restori
 
 If reparsing changes a cited source unit, its location, or extraction method, affected confirmed records become uncertain and retain the old quotation. Unavailable citations cannot be confirmed. Re-extract and review a new record, then remove the superseded entry. Unchanged reparsing preserves confirmation. Only confirmed records with currently valid sources have `eligible: true`; a future drafting/calendar module must use that property rather than status alone.
 
-### Optional GLM extraction
+### Optional GLM extraction and Q&A
 
 Local mode needs no API key and sends no documents to a model service. To enable GLM, set these environment variables before starting the app:
 
@@ -98,6 +99,23 @@ In **事实审核**, select **GLM 模型** and check the consent box before clic
 The adapter uses JSON-object output, validates each candidate and exact quotation, and records requested/returned model IDs and the extraction schema/prompt version. It sends text in batches of up to roughly 6,000 characters, allows at most 20 batches per file, and sets a 90-second timeout per request. It does not silently truncate inputs or retry paid calls. If a later batch fails, that document's new candidates are not committed; earlier API requests may still have been billed. Earlier saved reviews remain intact. Invalid individual candidates are omitted and counted in the extraction log; incomplete source parsing is also reported.
 
 The adapter follows the [official GLM chat-completion API](https://docs.bigmodel.cn/api-reference/%E6%A8%A1%E5%9E%8B-api/%E5%AF%B9%E8%AF%9D%E8%A1%A5%E5%85%A8) and [Pydantic model validation](https://docs.pydantic.dev/latest/concepts/models/). Live compatibility depends on the configured model and still needs testing with fictional material.
+
+## Cross-document retrieval and Q&A
+
+1. Import or upload documents into one matter, then open **文件问答**.
+2. Enter a standalone question with the relevant person, event or date. Each request is independent; earlier chat history is not sent as context.
+3. Start with **本地原文检索**. This works offline and returns exact passages, including ordinary DOCX table context. It does **not** calculate a balance, reconcile disputes or synthesize an answer.
+4. For a synthesized answer, configure GLM as above, select **GLM 综合问答**, and grant the per-question consent. Only the current question, selected text, its file names/locations and aggregate coverage counts are sent. Consent resets after submission and on matter/mode changes. No original binaries, other matters, reference answers, earlier questions or human review history are sent.
+5. Click a citation to open and highlight the source page or DOCX paragraph/cell. Use the original PDF image to verify OCR text. DOCX does not receive invented page numbers.
+6. Label a result as useful, answer error, retrieval error, or should abstain; add a note and save. **导出本次记录** downloads the question, answer, selected evidence, model metadata and current feedback as JSON.
+
+The screen distinguishes local evidence, model answers awaiting review, partial answers, insufficient evidence and validation/service errors. Invalid model quotes or source IDs reject the whole generated answer. A real quotation can still be irrelevant or support a different interpretation: exact matching does not prove semantic support. No-match and missing-text conditions do not establish that an event never occurred.
+
+The coverage notice lists unreadable files and partial parsing. If a model claims full support while some documents are unreadable or incomplete, the answer is marked partial. A changed corpus invalidates the answer snapshot, including a reparse or a new upload. Old answers remain available with their original citations and a stale warning; ask again against current materials. Changes during a model call prevent the old answer being adopted. The UI shows the latest 30 questions per matter, while older records remain in SQLite.
+
+Retrieval uses normalized Chinese character bigrams/trigrams, numeric terms, modest query expansion and BM25 ranking. Normalization never changes stored quotes. It scores the entire readable matter, chooses up to eight passages across multiple files (up to three per file and one per table row), then includes ordinary DOCX row/header neighbors. The final context is capped at 16 passages / 9,000 characters. Each passage is at most 700 characters with 100-character overlap. Limits are explicit: 20,000 source units, two million characters and 10,000 passages per matter. Unsupported scale raises an error instead of silently omitting documents. No embedding model or vector database is required yet.
+
+This small lexical baseline still misses paraphrases and some relevant context; generic terms can retrieve irrelevant passages. It does not guarantee that all conflicting evidence is present. The included development questions informed one ranking revision, so their results must not be presented as held-out performance. [Design, remaining failures and verification](docs/stage3-qa.md).
 
 ## Optional OCR on macOS
 
@@ -124,6 +142,7 @@ Without a working OCR engine, disable scan recognition and begin with text-based
 | Persistence | SQLite metadata and local original files |
 | Fact extraction | Local rules; optional, explicitly enabled GLM JSON output |
 | Validation and review | Pydantic; source hashes; SQLite revision history |
+| Retrieval and Q&A | Chinese BM25; bounded source context; optional GLM; saved answer snapshots and feedback |
 | Sample generation | ReportLab and python-docx |
 
 The initial plan proposed Streamlit and Docling. Those dependencies could not be installed in the implementation environment, so this prototype uses the available components above. It has not established that this stack outperforms the original proposal. See [implementation decisions](docs/decisions.md) for the rationale and boundaries; that document is currently in Chinese.
@@ -136,25 +155,34 @@ The default workflow processes documents locally. External model processing occu
 .venv/bin/python -m unittest discover -s tests -v
 .venv/bin/python scripts/check_samples.py
 .venv/bin/python scripts/check_extraction.py
+.venv/bin/python scripts/check_qa.py
 ```
 
-Tests use temporary directories rather than personal workspace data. HTTP-handler tests exercise actual request and multipart-upload parsing without opening a listening port; they do not replace browser end-to-end testing.
+Tests use temporary directories rather than personal workspace data. HTTP-handler tests exercise actual request and multipart-upload parsing without opening a listening port; they complement the browser checks recorded for this release.
 
 The [verification record](docs/verification.md), currently in Chinese, documents the implementation checks and remaining manual checks. The OCR adapter contract test uses a simulated recognition response and is not a measurement of real OCR quality.
 
 [Stage-two design and acceptance notes](docs/stage2-review.md) explain the information schema, review transitions, known failure cases, and remaining browser/model checks. `scripts/check_extraction.py` uses temporary data and local mode only, and writes its report under `work/stage2/`.
 
-[evaluation/reference.json](evaluation/reference.json) contains reference facts for future question-answering tests. It is deliberately kept separate from uploaded matter documents and is not included in the application's sample import.
+[evaluation/reference.json](evaluation/reference.json) contains supporting reference facts. [evaluation/qa_questions.json](evaluation/qa_questions.json) supplies 28 questions, expected answers, source targets and forbidden inferences for the Q&A development benchmark. `scripts/check_qa.py` writes detailed results and observed failures to `work/stage3/qa-evaluation/` by default. Published initial and revised local runs are included under `evaluation/results/`. It is deliberately kept separate from uploaded matter documents and is not included in the application's sample import.
+
+To run a **paid live-model evaluation** later, first configure GLM and review the fictional fixtures, then explicitly enable external calls:
+
+```sh
+.venv/bin/python scripts/check_qa.py --mode glm --allow-external --output work/stage3/glm-evaluation
+```
+
+This can make up to 28 GLM requests. Use a separate output folder to retain the local baseline. The script records outputs and citation integrity; semantic answer correctness and refusal quality still require manual review against each question's expected answer. [Recorded implementation-review example](evaluation/manual_findings.json) is an engineering observation, not feedback from a lawyer.
 
 ## Repository layout
 
 ```text
-matterloom/             Persistence, parsing, extraction, review, and local server
+matterloom/             Persistence, parsing, extraction, review, retrieval, Q&A, server
 web/                    Browser interface
 samples/                Two fictional matter bundles and their manifest
-evaluation/             Reference answers, excluded from sample imports
+evaluation/             28 questions, reference answers, raw results and failure reports
 scripts/                Sample generation, validation, and OCR build tools
-tests/                  Data, extraction, review, and HTTP-handler tests
+tests/                  Data, extraction, review, retrieval, Q&A and HTTP-handler tests
 docs/                   Implementation decisions and verification record
 requirements.txt        Dependency version ranges
 requirements-lock.txt   Direct dependency versions used during verification
@@ -171,7 +199,7 @@ The version file pins the direct dependencies used during verification; it is no
 
 The archive includes all project source files, both English README files, the complete set of 16 sample documents, reference answers, tests, scripts, dependency files, and project documentation. `PACKAGE_CONTENTS.txt` inside the archive lists the packaged files and their SHA-256 checksums.
 
-Machine-specific virtual environments, Git metadata, personal matter data, secrets, caches, compiled OCR binaries, and generated QA intermediates are excluded. Recreate the environment and compile the optional OCR helper using the commands above.
+Machine-specific virtual environments, Git metadata, personal matter data, secrets, caches, compiled OCR binaries, and temporary test databases and working intermediates are excluded. The published fictional evaluation snapshots are included. Recreate the environment and compile the optional OCR helper using the commands above.
 
 ## Known limitations
 
@@ -182,4 +210,4 @@ Machine-specific virtual environments, Git metadata, personal matter data, secre
 - Mixed text-and-image PDF pages require review of image regions. Failed OCR does not remove the original file.
 - DOCX extraction covers body paragraphs and ordinary tables. The parser flags supported detections of revisions, images, headers or footers, text boxes, footnotes, and nested tables for manual review. It does not provide Word's original paginated layout.
 - The service binds only to `127.0.0.1`. It has no login, team permissions, or production deployment safeguards and should not be exposed to the public internet.
-- The interface and sample documents are intentionally in Chinese. Both README files are in English; the remaining project notes are in Chinese.
+- The interface and sample documents are intentionally in Chinese. Both README files are in English; project notes include Chinese design notes and English evaluation reports.

@@ -13,13 +13,17 @@ function historyText(record) {
 function setWorkspace(view) {
   state.workspace = view;
   const reviewing = view === 'facts';
+  const asking = view === 'qa', materials = view === 'materials';
   $('facts-panel').hidden = !reviewing; $('extraction-toolbar').hidden = !reviewing;
-  document.querySelector('.file-panel').hidden = reviewing;
-  $('upload-zone').hidden = reviewing;
-  $('document-layout').classList.toggle('review-layout', reviewing);
-  $('materials-tab').classList.toggle('active-tab', !reviewing); $('facts-tab').classList.toggle('active-tab', reviewing);
-  $('materials-tab').setAttribute('aria-pressed', !reviewing); $('facts-tab').setAttribute('aria-pressed', reviewing);
-  $('breadcrumb').textContent = reviewing ? '事实审核' : '事项材料';
+  $('qa-panel').hidden = !asking;
+  document.querySelector('.file-panel').hidden = !materials;
+  $('upload-zone').hidden = !materials;
+  $('document-layout').classList.toggle('review-layout', !materials);
+  for (const tab of ['materials','facts','qa']) {
+    $(`${tab}-tab`).classList.toggle('active-tab', tab === view);
+    $(`${tab}-tab`).setAttribute('aria-pressed', tab === view);
+  }
+  $('breadcrumb').textContent = reviewing ? '事实审核' : asking ? '文件问答' : '事项材料';
 }
 
 async function refreshFacts() {

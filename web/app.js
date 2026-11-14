@@ -13,7 +13,7 @@ async function api(path, options = {}) {
 const post = (url, data) => api(url, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data)});
 function toast(message) { $('toast').textContent = message; $('toast').hidden = false; clearTimeout(toast.timer); toast.timer = setTimeout(() => $('toast').hidden = true, 5000); }
 function notice(message, success = false) { $('notice').textContent = message; $('notice').className = `notice${success ? ' success' : ''}`; $('notice').hidden = !message; }
-function busy(value) { state.busy = value; document.body.classList.toggle('busy', value); ['choose-files','reparse','use-ocr','new-matter','samples-button','extract-all','add-fact','extraction-mode','external-consent'].forEach(id => $(id).disabled = value); $('file-input').disabled = value; }
+function busy(value) { state.busy = value; document.body.classList.toggle('busy', value); ['choose-files','reparse','use-ocr','new-matter','samples-button','extract-all','add-fact','extraction-mode','external-consent','qa-submit','qa-mode','qa-question','qa-consent','qa-history'].forEach(id => $(id).disabled = value); $('file-input').disabled = value; }
 function docUrl(suffix = '') { return `/api/matters/${state.matter.id}/documents/${state.doc.id}${suffix}`; }
 
 async function refreshMatters() {
@@ -31,7 +31,7 @@ async function selectMatter(id) {
   const data = await api(`/api/matters/${id}/documents`);
   if (matterLoadId !== state.matterLoadId) return;
   state.matter = data.matter; state.documents = data.documents; state.doc = null; state.units = [];
-  state.citation = null; $('external-consent').checked = false;
+  state.citation = null; $('external-consent').checked = false; $('qa-consent').checked = false;
   localStorage.setItem('matterloom-last-matter', id);
   $('welcome').hidden = true; $('workspace').hidden = false;
   $('matter-title').textContent = state.matter.name;
@@ -41,6 +41,7 @@ async function selectMatter(id) {
   renderFiles(); showEmptyReader(); await refreshMatters();
   if (matterLoadId !== state.matterLoadId) return;
   await refreshFacts();
+  await refreshQA();
   if (matterLoadId !== state.matterLoadId) return;
   if (state.documents.length) await selectDocument(state.documents[0].id);
   setWorkspace(state.workspace);
@@ -135,7 +136,7 @@ async function runBatch(items, operation) {
       await refreshDocuments();
     }
     await refreshMatters();
-    await refreshFacts();
+    await refreshFacts(); await refreshQA();
     notice(`已保存 ${completed} 份材料${duplicate ? `；${duplicate} 份重复文件已跳过` : ''}。${problems.length ? '\n' + problems.join('\n') : ' 可以开始查看原文。'}`, !problems.length);
     if (state.documents.length) await selectDocument(state.doc?.id || state.documents[0].id);
   } finally { busy(false); $('progress-panel').hidden = true; $('file-input').value = ''; }
@@ -189,7 +190,7 @@ $('page-select').addEventListener('change', e => setPage(Number(e.target.value))
 $('reparse').addEventListener('click', async () => {
   if (state.busy || !state.doc) return;
   const docId = state.doc.id; const url = docUrl('/parse'); busy(true); toast('正在重新解析，请稍候。');
-  try { await post(url, {ocr: $('use-ocr').checked}); await refreshDocuments(); await selectDocument(docId); await refreshMatters(); await refreshFacts(); toast('解析结果已更新。'); }
+  try { await post(url, {ocr: $('use-ocr').checked}); await refreshDocuments(); await selectDocument(docId); await refreshMatters(); await refreshFacts(); await refreshQA(); toast('解析结果已更新。'); }
   catch (e) { toast(e.message); } finally { busy(false); }
 });
 $('page-image').addEventListener('error', () => { $('page-note').textContent = '页面预览未成功加载，请重试或下载原件查看。'; });

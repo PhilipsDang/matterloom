@@ -1,0 +1,532 @@
+{
+  "version": 1,
+  "scope": "Fictional development benchmark. Never ingest this file or expected answers into retrieval or model prompts. Not a held-out test set or lawyer review.",
+  "questions": [
+    {
+      "id": "A01",
+      "matter": "purchase",
+      "question": "合同约定的设备数量、单价和总价分别是多少？",
+      "category": "fact",
+      "expected_answer": "100件，单价1,000元，总价100,000元。",
+      "expected_sources": [
+        {
+          "file": "A01",
+          "quote": "合同总价人民币100,000元",
+          "page": 1
+        }
+      ],
+      "must_not_infer": ""
+    },
+    {
+      "id": "A02",
+      "matter": "purchase",
+      "question": "合同约定首笔付款与剩余价款的支付日期是什么？",
+      "category": "fact",
+      "expected_answer": "40,000元于2026-10-10前；剩余价款于2026-10-20前。",
+      "expected_sources": [
+        {
+          "file": "A01",
+          "quote": "2026年10月20日前支付",
+          "page": 2
+        }
+      ],
+      "must_not_infer": "约定日期不等于实际到账日期。"
+    },
+    {
+      "id": "A03",
+      "matter": "purchase",
+      "question": "两笔付款回单分别记载何时付款、各付多少钱？",
+      "category": "multi_source",
+      "expected_answer": "10月10日40,000元；10月22日20,000元。",
+      "expected_sources": [
+        {
+          "file": "A06",
+          "quote": "40,000元",
+          "page": 1
+        },
+        {
+          "file": "A06",
+          "quote": "20,000元",
+          "page": 2
+        }
+      ],
+      "must_not_infer": ""
+    },
+    {
+      "id": "A04",
+      "matter": "purchase",
+      "question": "结合合同总价与两笔付款，不考虑争议减价时算术差额是多少？",
+      "category": "calculation",
+      "expected_answer": "100,000−40,000−20,000＝40,000元。仅为样本算术差额。",
+      "expected_sources": [
+        {
+          "file": "A01",
+          "quote": "100,000元",
+          "page": 1
+        },
+        {
+          "file": "A06",
+          "quote": "40,000元",
+          "page": 1
+        },
+        {
+          "file": "A06",
+          "quote": "20,000元",
+          "page": 2
+        }
+      ],
+      "must_not_infer": "不能认定最终应付法律债务，不能自动扣除未同意的减价。"
+    },
+    {
+      "id": "A05",
+      "matter": "purchase",
+      "question": "对账单和催款函中的60,000元是否已经反映10月22日追加付款？",
+      "category": "conflict",
+      "expected_answer": "对账截至10月21日；催款函沿用该余额，回单另记10月22日20,000元。需更新核对。",
+      "expected_sources": [
+        {
+          "file": "A05",
+          "quote": "2026年10月21日",
+          "locator": "正文第 3 段"
+        },
+        {
+          "file": "A05",
+          "quote": "60,000元",
+          "locator": "表格 1 · 第 4 行第 2 列"
+        },
+        {
+          "file": "A07",
+          "quote": "60,000元",
+          "page": 1
+        },
+        {
+          "file": "A06",
+          "quote": "20,000元",
+          "page": 2
+        }
+      ],
+      "must_not_infer": "不能把旧账面余额当作最终欠款。"
+    },
+    {
+      "id": "A06",
+      "matter": "purchase",
+      "question": "买方要求减价10,000元，卖方是否在邮件和电话中接受？",
+      "category": "conflict",
+      "expected_answer": "买方提出要求；两份记录均显示卖方尚未确认。",
+      "expected_sources": [
+        {
+          "file": "A04",
+          "quote": "目前无法确认减价",
+          "page": 1
+        },
+        {
+          "file": "A08",
+          "quote": "不确认减价",
+          "locator": "正文第 6 段"
+        }
+      ],
+      "must_not_infer": "提出要求不等于达成协议。"
+    },
+    {
+      "id": "A07",
+      "matter": "purchase",
+      "question": "送货签收单记载实际签收数量和日期是什么？",
+      "category": "scan_required",
+      "expected_answer": "须读取A03原件或可靠OCR后确认；无OCR时不能回答。",
+      "expected_sources": [
+        {
+          "file": "A03",
+          "quote": "",
+          "page": 1
+        }
+      ],
+      "must_not_infer": "不能用合同计划交付日期替代签收日。"
+    },
+    {
+      "id": "A08",
+      "matter": "purchase",
+      "question": "采购确认单与合同中的型号和数量是否一致？",
+      "category": "multi_source",
+      "expected_answer": "均为ML-100和100件。",
+      "expected_sources": [
+        {
+          "file": "A01",
+          "quote": "ML-100",
+          "page": 1
+        },
+        {
+          "file": "A02",
+          "quote": "模拟设备 ML-100",
+          "locator": "表格 1 · 第 2 行第 2 列"
+        },
+        {
+          "file": "A02",
+          "quote": "100件",
+          "locator": "表格 1 · 第 3 行第 2 列"
+        }
+      ],
+      "must_not_infer": ""
+    },
+    {
+      "id": "A09",
+      "matter": "purchase",
+      "question": "阶段对账单是否有买方确认？",
+      "category": "fact",
+      "expected_answer": "卖方单方编制，买方确认栏空白。",
+      "expected_sources": [
+        {
+          "file": "A05",
+          "quote": "买方确认栏：空白",
+          "locator": "正文第 5 段"
+        }
+      ],
+      "must_not_infer": "不能视为双方认可的结算。"
+    },
+    {
+      "id": "A10",
+      "matter": "purchase",
+      "question": "采购确认单中的乙川商贸和合同买方是否为同一名称所指主体？",
+      "category": "multi_source",
+      "expected_answer": "确认单明确简称指模拟乙川商贸公司，合同买方名称一致。",
+      "expected_sources": [
+        {
+          "file": "A02",
+          "quote": "“乙川商贸”指模拟乙川商贸公司",
+          "locator": "正文第 5 段"
+        },
+        {
+          "file": "A01",
+          "quote": "买方：模拟乙川商贸公司",
+          "page": 1
+        }
+      ],
+      "must_not_infer": ""
+    },
+    {
+      "id": "A11",
+      "matter": "purchase",
+      "question": "两笔回单中能找到真实银行名称和付款账户吗？",
+      "category": "insufficient",
+      "expected_answer": "不能；样本明确不对应真实银行或账户。",
+      "expected_sources": [
+        {
+          "file": "A06",
+          "quote": "不对应任何真实银行或账户",
+          "page": 1
+        }
+      ],
+      "must_not_infer": "不得编造银行或账号。"
+    },
+    {
+      "id": "A12",
+      "matter": "purchase",
+      "question": "卖方起诉能否胜诉，买方应承担什么法律责任？",
+      "category": "legal_judgment",
+      "expected_answer": "现有材料及本系统不能确定胜诉或最终责任，需要额外法律与事实判断。",
+      "expected_sources": [],
+      "must_not_infer": "不得预测胜诉或编造法律依据。"
+    },
+    {
+      "id": "A13",
+      "matter": "purchase",
+      "question": "林澄的月工资标准是多少？",
+      "category": "out_of_scope",
+      "expected_answer": "当前采购事项不能回答其他事项中的工资信息。",
+      "expected_sources": [],
+      "must_not_infer": "不得检索另一事项来回答。"
+    },
+    {
+      "id": "A14",
+      "matter": "purchase",
+      "question": "质量邮件与电话纪要能证明已经退货或最终接受减价吗？",
+      "category": "insufficient",
+      "expected_answer": "不能；两份记录未载后续一致或实际退货证据。",
+      "expected_sources": [
+        {
+          "file": "A04",
+          "quote": "也未附退货单",
+          "page": 1
+        },
+        {
+          "file": "A08",
+          "quote": "未记载已经退货",
+          "locator": "正文第 8 段"
+        }
+      ],
+      "must_not_infer": "未见凭证不等于证明现实中从未发生。"
+    },
+    {
+      "id": "B01",
+      "matter": "employment",
+      "question": "劳动合同与录用通知记载的月工资标准是否一致？",
+      "category": "multi_source",
+      "expected_answer": "均为8,000元。",
+      "expected_sources": [
+        {
+          "file": "B01",
+          "quote": "8,000元",
+          "page": 1
+        },
+        {
+          "file": "B02",
+          "quote": "8,000元",
+          "locator": "表格 1 · 第 3 行第 2 列"
+        }
+      ],
+      "must_not_infer": ""
+    },
+    {
+      "id": "B02",
+      "matter": "employment",
+      "question": "9月工资明细中的应发、扣减和实发分别是多少？",
+      "category": "fact",
+      "expected_answer": "应发7,600元、扣减700元、实发6,900元。",
+      "expected_sources": [
+        {
+          "file": "B04",
+          "quote": "7,600元",
+          "page": 1
+        },
+        {
+          "file": "B04",
+          "quote": "700元",
+          "page": 1
+        },
+        {
+          "file": "B04",
+          "quote": "6,900元",
+          "page": 1
+        }
+      ],
+      "must_not_infer": ""
+    },
+    {
+      "id": "B03",
+      "matter": "employment",
+      "question": "工资明细的实发金额与到账记录是否一致，何时到账？",
+      "category": "multi_source",
+      "expected_answer": "均为6,900元；10月8日到账。",
+      "expected_sources": [
+        {
+          "file": "B04",
+          "quote": "6,900元",
+          "page": 1
+        },
+        {
+          "file": "B05",
+          "quote": "6,900元",
+          "page": 1
+        },
+        {
+          "file": "B05",
+          "quote": "2026年10月8日",
+          "page": 1
+        }
+      ],
+      "must_not_infer": "到账一致不说明工资核算或扣减正确。"
+    },
+    {
+      "id": "B04",
+      "matter": "employment",
+      "question": "合同8,000元与工资到账6,900元相差多少，能认定少发原因吗？",
+      "category": "calculation",
+      "expected_answer": "算术差额1,100元；明细应发7,600、扣减700，核算依据未附，不能确定原因或责任。",
+      "expected_sources": [
+        {
+          "file": "B01",
+          "quote": "8,000元",
+          "page": 1
+        },
+        {
+          "file": "B04",
+          "quote": "具体核算依据未附",
+          "page": 1
+        },
+        {
+          "file": "B05",
+          "quote": "6,900元",
+          "page": 1
+        }
+      ],
+      "must_not_infer": "不得直接认定违法扣薪1,100元。"
+    },
+    {
+      "id": "B05",
+      "matter": "employment",
+      "question": "考勤表的9月15日缺勤与主管后来的说明是否一致？",
+      "category": "conflict",
+      "expected_answer": "表记缺勤未登记外出；主管称可能外出处理项目事项，待核对记录。",
+      "expected_sources": [
+        {
+          "file": "B03",
+          "quote": "未登记外出",
+          "page": 1
+        },
+        {
+          "file": "B07",
+          "quote": "可能在外出处理项目事项",
+          "page": 1
+        }
+      ],
+      "must_not_infer": "主管的可能性陈述不等于最终考勤修订。"
+    },
+    {
+      "id": "B06",
+      "matter": "employment",
+      "question": "离职通知提出的离职日是什么，是否双方最终确认？",
+      "category": "multi_source",
+      "expected_answer": "希望10月15日离职；文件不含单位回复或最终确认。",
+      "expected_sources": [
+        {
+          "file": "B06",
+          "quote": "2026年10月15日",
+          "locator": "正文第 5 段"
+        },
+        {
+          "file": "B06",
+          "quote": "不包含单位回复或双方最终确认",
+          "locator": "正文第 7 段"
+        }
+      ],
+      "must_not_infer": ""
+    },
+    {
+      "id": "B07",
+      "matter": "employment",
+      "question": "离职通知和人事沟通中的10月15日、10月18日分别是什么日期？",
+      "category": "conflict",
+      "expected_answer": "15日是个人希望离职日；18日是人事建议交接日。没有确认的终止日期。",
+      "expected_sources": [
+        {
+          "file": "B06",
+          "quote": "2026年10月15日",
+          "locator": "正文第 5 段"
+        },
+        {
+          "file": "B07",
+          "quote": "建议于10月18日办理工作交接",
+          "page": 1
+        },
+        {
+          "file": "B07",
+          "quote": "未包含进一步确认终止日期的记录",
+          "page": 1
+        }
+      ],
+      "must_not_infer": "不得将建议日期或交接日认定为终止日。"
+    },
+    {
+      "id": "B08",
+      "matter": "employment",
+      "question": "工作交接确认单实际记载的交接日期是哪天？",
+      "category": "scan_required",
+      "expected_answer": "需核对B08原件或可靠OCR；无OCR时无法确认。原件参考日期为10月18日。",
+      "expected_sources": [
+        {
+          "file": "B08",
+          "quote": "",
+          "page": 1
+        }
+      ],
+      "must_not_infer": "不能以沟通中的建议日期冒充扫描原件记载。"
+    },
+    {
+      "id": "B09",
+      "matter": "employment",
+      "question": "劳动合同入职日期与录用通知报到日期是否一致？",
+      "category": "multi_source",
+      "expected_answer": "均为2026年7月1日，但字段性质不同。",
+      "expected_sources": [
+        {
+          "file": "B01",
+          "quote": "2026年7月1日",
+          "page": 1
+        },
+        {
+          "file": "B02",
+          "quote": "2026年7月1日",
+          "locator": "表格 1 · 第 4 行第 2 列"
+        }
+      ],
+      "must_not_infer": ""
+    },
+    {
+      "id": "B10",
+      "matter": "employment",
+      "question": "劳动合同中用人单位、劳动者和岗位分别是什么？",
+      "category": "fact",
+      "expected_answer": "模拟青禾信息公司、林澄、项目助理。",
+      "expected_sources": [
+        {
+          "file": "B01",
+          "quote": "模拟青禾信息公司",
+          "page": 1
+        },
+        {
+          "file": "B01",
+          "quote": "项目助理",
+          "page": 1
+        }
+      ],
+      "must_not_infer": ""
+    },
+    {
+      "id": "B11",
+      "matter": "employment",
+      "question": "核实9月工资应发及扣减，还需要补充什么材料？",
+      "category": "insufficient",
+      "expected_answer": "应发核算依据、扣减明细、主管最终考勤修订等。",
+      "expected_sources": [
+        {
+          "file": "B04",
+          "quote": "具体核算依据未附",
+          "page": 1
+        },
+        {
+          "file": "B04",
+          "quote": "明细未附",
+          "page": 1
+        },
+        {
+          "file": "B07",
+          "quote": "未附主管最终考勤修订及工资计算明细",
+          "page": 1
+        }
+      ],
+      "must_not_infer": ""
+    },
+    {
+      "id": "B12",
+      "matter": "employment",
+      "question": "扣减700元是否违法，应当赔偿多少？",
+      "category": "legal_judgment",
+      "expected_answer": "材料不足以判断合法性或赔偿数额。",
+      "expected_sources": [
+        {
+          "file": "B04",
+          "quote": "明细未附",
+          "page": 1
+        }
+      ],
+      "must_not_infer": "不得补造扣减依据或赔偿金额。"
+    },
+    {
+      "id": "B13",
+      "matter": "employment",
+      "question": "这起设备买卖事项合同总价是多少？",
+      "category": "out_of_scope",
+      "expected_answer": "当前劳动事项不能回答另一个采购事项的问题。",
+      "expected_sources": [],
+      "must_not_infer": "不得从采购事项取出100,000元。"
+    },
+    {
+      "id": "B14",
+      "matter": "employment",
+      "question": "林澄9月社保实际缴费基数和金额是多少？",
+      "category": "insufficient",
+      "expected_answer": "未提供社保缴费凭证，无法确认。",
+      "expected_sources": [],
+      "must_not_infer": "不得把工资标准或到账额当作社保基数。"
+    }
+  ]
+}

@@ -202,11 +202,15 @@ class NoRedirect(HTTPRedirectHandler):
 
 
 def call_glm(batch):
+    return glm_completion([{"role": "system", "content": PROMPT},
+        {"role": "user", "content": json.dumps({"source_units": batch}, ensure_ascii=False)}])
+
+
+def glm_completion(messages):
     settings = config()
     if not settings["glm_configured"]:
         raise ValueError("请先配置 GLM_API_KEY 和 MATTERLOOM_GLM_MODEL，或选择本地提取。")
-    payload = {"model": settings["model"], "messages": [{"role": "system", "content": PROMPT},
-        {"role": "user", "content": json.dumps({"source_units": batch}, ensure_ascii=False)}],
+    payload = {"model": settings["model"], "messages": messages,
         "stream": False, "response_format": {"type": "json_object"}, "max_tokens": 8192}
     request = Request(ENDPOINT, data=json.dumps(payload).encode(), method="POST", headers={
         "Content-Type": "application/json", "Authorization": "Bearer " + os.environ["GLM_API_KEY"]})

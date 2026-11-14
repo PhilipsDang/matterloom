@@ -15,12 +15,14 @@ from urllib.parse import quote, urlsplit
 from .parsing import ocr_available, render_page
 from .store import MAX_FILE_BYTES, Store
 from .review import ConflictError, Review
+from .qa import QA
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 def make_handler(store):
     review = Review(store)
+    qa = QA(store)
     class Handler(BaseHTTPRequestHandler):
         def reply(self, status, data, kind="application/json; charset=utf-8", filename=None):
             payload = json.dumps(data, ensure_ascii=False).encode() if kind.startswith("application/json") else data
@@ -58,7 +60,7 @@ def make_handler(store):
             if method == "POST" and self.headers.get("X-MatterLoom") != "1":
                 return self.reply(403, {"error": "请求校验失败。"})
             path = urlsplit(self.path).path
-            if method == "GET" and path in {"/", "/app.js", "/review.js", "/style.css", "/mark.svg"}:
+            if method == "GET" and path in {"/", "/app.js", "/review.js", "/qa.js", "/style.css", "/mark.svg"}:
                 asset = ROOT / "web" / ("index.html" if path == "/" else path[1:])
                 return self.reply(200, asset.read_bytes(), mimetypes.guess_type(str(asset))[0] or "text/plain")
             if method == "GET" and path == "/api/matters":
@@ -90,6 +92,19 @@ def make_handler(store):
                     raise LookupError("模拟文件不存在。")
                 sample = ROOT / "samples" / case["key"] / item["name"]
                 return self.reply(200, store.ingest(matter["id"], item["name"], sample.read_bytes(), data.get("ocr", True) is True))
+            qa_match = re.fullmatch(r"/api/matters/([a-f0-9]{32})/(qa|search)(?:/([a-f0-9]{32})/feedback)?", path)
+            if qa_match:
+                matter_id, action, answer_id = qa_match.groups()
+                if action == "search" and not answer_id and method == "POST":
+                    return self.reply(200, qa.search(matter_id, self.json_body().get("question", "")))
+                if action == "qa":
+                    if answer_id and method == "POST":
+                        return self.reply(200, qa.feedback(matter_id, answer_id, self.json_body()))
+                    if not answer_id and method == "GET":
+                        return self.reply(200, qa.history(matter_id))
+                    if not answer_id and method == "POST":
+                        return self.reply(201, {"answer":qa.ask(matter_id, self.json_body())})
+                raise LookupError("页面不存在。")
             fact_match = re.fullmatch(r"/api/matters/([a-f0-9]{32})/facts(?:/([a-f0-9]{32})(?:/(history))?)?", path)
             if fact_match:
                 matter_id, fact_id, action = fact_match.groups()

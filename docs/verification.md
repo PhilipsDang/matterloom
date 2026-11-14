@@ -1,3 +1,15 @@
+# v0.3.0 verification — 2026-11-14
+
+- 73 automated tests passed (48 existing + 25 new); JavaScript syntax checks passed.
+- A real local server and browser were tested using an isolated fictional-data directory. Verified PDF/DOCX citation highlighting, saved feedback after reload, JSON download, empty-matter isolation and abstention, stale-answer warnings, and the existing fact-review flow.
+- 28-question local benchmark: 39/42 readable source targets, 39/44 including unreadable scans, 19/24 questions with all expected sources, 236/236 exact quotations, no cross-matter result leakage.
+- Initial and revised raw runs are retained under `evaluation/results/`. These are development results, not held-out model accuracy. Live GLM quality and lawyer feedback remain untested.
+- See [stage-three implementation and failures](stage3-qa.md) and [the complete local report](../evaluation/results/local/report.md).
+
+---
+
+Earlier verification records follow; their environment limitations describe those earlier stages.
+
 # 第二阶段更新（2026-11-08）
 
 版本 0.2.0 新增结构化提取与审核；48 项自动测试通过，14 份可读样本产生 129 条待审核候选，2 份扫描件报告无可用文字。真实浏览器与真实 GLM 调用尚未验证。完整字段、测试边界与人工验收步骤见 [第二阶段验证记录](stage2-review.md)。下文保留第一阶段的原始记录。

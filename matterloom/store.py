@@ -44,6 +44,8 @@ class Store:
             """)
             from .review import init_schema
             init_schema(db)
+            from .qa import init_schema as init_qa_schema
+            init_qa_schema(db)
 
     @contextmanager
     def db(self):

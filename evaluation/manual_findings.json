@@ -1,0 +1,24 @@
+{
+  "scope": "Engineering observations on fictional samples only. No lawyer feedback or live GLM evaluation.",
+  "findings": [
+    {
+      "reviewer": "Codex implementation check, not a lawyer",
+      "date": "2026-11-14",
+      "question_id": "A03",
+      "question": "两笔付款回单分别记载何时付款、各付多少钱？",
+      "mode": "local",
+      "label": "retrieval_error",
+      "observed": "两笔付款均找到，但同时返回与问题不相关的A08正文第8段。",
+      "erroneous_source": {
+        "file": "A08_电话沟通纪要.docx",
+        "locator": "正文第 8 段",
+        "quote": "本纪要未记载已经退货，也未记载双方最终接受减价。"
+      },
+      "expected": "优先呈现两笔付款的日期、金额和对应回单，减少与问题无关的退货、减价语句。",
+      "severity": "low_retrieval_precision",
+      "status": "remaining_limitation",
+      "model_answer_error_observed": false,
+      "note": "本地模式没有生成综合答案，因此此条是实际检索噪声记录，不是虚构的模型回答错误。界面中保存评价，刷新后验证仍存在。"
+    }
+  ]
+}
