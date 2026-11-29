@@ -1,0 +1,70 @@
+{
+  "version": "0.4.0",
+  "mode": "local",
+  "ocr": false,
+  "reviewer": "automated fixture procedure, not a lawyer",
+  "real_user_feedback": null,
+  "browser_tested": false,
+  "matters": [
+    {
+      "key": "purchase",
+      "suggested": 20,
+      "events": 18,
+      "tasks": 2,
+      "undated": 4,
+      "initial_exportable": 0,
+      "repeat_added": 0,
+      "confirmed_and_exported": 2,
+      "exportable_after_edit": 1,
+      "unreadable": [
+        "A03_送货签收单.pdf"
+      ],
+      "exported": [
+        {
+          "date": "2026-10-10",
+          "role": "occurred",
+          "file": "A06_两笔付款回单汇总.pdf"
+        },
+        {
+          "date": "2026-10-22",
+          "role": "occurred",
+          "file": "A06_两笔付款回单汇总.pdf"
+        }
+      ],
+      "pending_relative_dates": [
+        "10月13日",
+        "10月22日"
+      ]
+    },
+    {
+      "key": "employment",
+      "suggested": 22,
+      "events": 18,
+      "tasks": 4,
+      "undated": 6,
+      "initial_exportable": 0,
+      "repeat_added": 0,
+      "confirmed_and_exported": 2,
+      "exportable_after_edit": 1,
+      "unreadable": [
+        "B08_工作交接确认单.pdf"
+      ],
+      "exported": [
+        {
+          "date": "2026-07-01",
+          "role": "occurred",
+          "file": "B01_劳动合同.pdf"
+        },
+        {
+          "date": "2026-10-15",
+          "role": "planned",
+          "file": "B06_离职通知.docx"
+        }
+      ],
+      "pending_relative_dates": [
+        "10月18日",
+        "9月15日"
+      ]
+    }
+  ]
+}

@@ -16,14 +16,15 @@ function setWorkspace(view) {
   const asking = view === 'qa', materials = view === 'materials';
   $('facts-panel').hidden = !reviewing; $('extraction-toolbar').hidden = !reviewing;
   $('qa-panel').hidden = !asking;
+  $('timeline-panel').hidden = view !== 'timeline';
   document.querySelector('.file-panel').hidden = !materials;
   $('upload-zone').hidden = !materials;
   $('document-layout').classList.toggle('review-layout', !materials);
-  for (const tab of ['materials','facts','qa']) {
+  for (const tab of ['materials','facts','qa','timeline']) {
     $(`${tab}-tab`).classList.toggle('active-tab', tab === view);
     $(`${tab}-tab`).setAttribute('aria-pressed', tab === view);
   }
-  $('breadcrumb').textContent = reviewing ? '事实审核' : asking ? '文件问答' : '事项材料';
+  $('breadcrumb').textContent = reviewing ? '事实审核' : asking ? '文件问答' : view === 'timeline' ? '时间线与待办' : '事项材料';
 }
 
 async function refreshFacts() {
@@ -36,6 +37,7 @@ async function refreshFacts() {
   }
   Object.assign(reviewState, data, {matterId:id});
   renderFacts(); updateMode();
+  await refreshTimeline();
 }
 
 function renderFacts() {

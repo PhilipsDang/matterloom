@@ -1,3 +1,14 @@
+# v0.4.0 verification — 2026-11-29
+
+- 103 automated tests passed: 73 existing plus 30 new timeline/calendar tests. JavaScript syntax and referenced element IDs checked.
+- Fixture run: 42 suggestions (36 event candidates from date facts, including incomplete dates, and 6 undated to-dos). All began pending; zero were initially exportable. Two simulated confirmations per matter exported successfully; editing one removed it from subsequent export eligibility.
+- Confirmation bypass attempts, stale previews, source changes, other-matter IDs, missing dates, completion and exclusion are covered by tests. ICS tests cover day arithmetic, leap dates, all-day boundaries, stable IDs, Chinese UTF-8 folding and injection-safe text escaping.
+- Local server startup was blocked by this session's environment. **New v0.4 browser interactions and actual calendar-client import are not verified.** Earlier v0.3 browser results below do not establish v0.4 UI correctness.
+- The lawyer feedback session has not happened. The task guide, facilitator reference and blank CSV are prepared; automated simulated confirmations are not lawyer feedback.
+- See [stage-four notes](stage4-timeline.md), [sample results](../evaluation/stage4/sample-check.json) and [feedback tasks](feedback-session.md).
+
+---
+
 # v0.3.0 verification — 2026-11-14
 
 - 73 automated tests passed (48 existing + 25 new); JavaScript syntax checks passed.

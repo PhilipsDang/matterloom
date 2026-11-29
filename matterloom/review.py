@@ -77,6 +77,8 @@ def invalidate_sources(db, matter_id, document_id):
             db.execute("UPDATE facts SET status='uncertain',version=version+1,updated_at=? WHERE id=?", (now(), row["id"]))
             after = decode(db.execute("SELECT * FROM facts WHERE id=?", (row["id"],)).fetchone(), sources)
             audit(db, row["id"], "source_changed", before, after)
+    from .timeline import invalidate
+    invalidate(db, matter_id)
 
 
 class Review:
@@ -159,6 +161,8 @@ class Review:
                 (encode(current), edit.status, edit.reviewer_note, now(), fact_id))
             after = decode(self.row(db, matter_id, fact_id), sources)
             audit(db, fact_id, "review", before, after)
+            from .timeline import invalidate
+            invalidate(db, matter_id)
             return after
 
     def history(self, matter_id, fact_id):

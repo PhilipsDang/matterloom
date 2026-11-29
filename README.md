@@ -2,23 +2,24 @@
 
 **Trace the facts. Build lasting legal knowledge.**
 
-MatterLoom is a local workspace for organizing Chinese legal matter documents. It supports matter creation, multiple-file uploads, original-file storage, page-by-page PDF viewing, structured information review, and matter-scoped cross-document retrieval with traceable quotations. The interface and sample materials are in Chinese.
+MatterLoom is a local workspace for organizing Chinese legal matter documents. It supports matter creation, multiple-file uploads, original-file storage, page-by-page PDF viewing, structured information review, matter-scoped cross-document retrieval with traceable quotations, reviewed timelines and to-dos, and confirmed-date calendar export. The interface and sample materials are in Chinese.
 
 ## Project status
 
-Version: **0.3.0**. This is a single-user development prototype.
+Version: **0.4.0**. This is a single-user development prototype.
 
-- Implemented: document ingestion and viewing; structured extraction and review; cross-document Chinese keyword retrieval; optional GLM answers with validated source quotations; question history, feedback labels, and JSON export.
+- Implemented: document ingestion and viewing; structured extraction and review; cross-document Chinese keyword retrieval; optional GLM answers with validated source quotations; question history and JSON export; timeline/to-do suggestions, explicit confirmation, revision history, and .ics calendar export.
 - Included: **16 fictional sample documents** across two matters: 11 PDFs, including two image-only scans, and five DOCX files.
-- Verification: **73 automated tests passed**, including 25 new retrieval/Q&A and HTTP tests. JavaScript syntax checks passed. The local server and browser workflow were verified with fictional samples: retrieval, PDF/DOCX source navigation, feedback persistence, JSON export, matter isolation, stale-answer warnings, and existing fact extraction.
+- Verification: **103 automated tests passed** (73 existing + 30 new timeline/calendar tests). JavaScript syntax and page-element checks passed. The v0.3 browser workflow was previously verified; **the new v0.4 browser flow has not yet been verified**, because this session blocked local server startup. Actual calendar-client import also remains untested.
+- Timeline fixture checks: **42 pending suggestions** across the two matters, initially **zero exportable**. A clearly labelled automated procedure confirmed and exported two records per matter, then edited one and verified that only the other remained exportable. These simulated actions are not lawyer feedback. [Fixture results](evaluation/stage4/sample-check.json).
 - Local extraction: **129 pending candidates** from 14 readable sample documents; every stored quotation was found in its referenced source. Eleven predefined literal amount/date probes were found. These are operational checks, not precision, recall, or semantic correctness scores.
 - Q&A development benchmark: **28 questions**, **39/42 readable source locations** retrieved (**36/42** in the initial run); **39/44** when two unavailable scan locations are included. **236 quotations** were checked verbatim. These are source-location checks, not answer-accuracy or semantic-support scores. [Results and observed failures](evaluation/results/local/report.md).
 - GLM: extraction and Q&A adapters, response validation, and error paths were tested with simulated responses. No live GLM request or model-quality evaluation was performed; local mode provides source passages without synthesized conclusions.
 - Sample ingestion: 14 documents completed text extraction; two scans retained their original pages and reported that OCR needed attention. These counts are parsing outcomes, not extraction-accuracy scores.
 - OCR: the optional Apple Vision helper compiled, but actual recognition failed in the implementation environment. Chinese OCR is not yet verified.
-- Local preview now starts successfully after enabling the necessary environment access. A local Git repository exists in the original workspace; the downloadable archive does not include Git metadata.
+- Start the local preview in your own terminal with `sh run.sh`, or use the macOS launcher. The restricted implementation session could not start the v0.4 server. A local Git repository exists in the original workspace; the downloadable archive does not include Git metadata.
 
-Entity resolution, automatic conflict reconciliation, timelines, calendar export, and fact-summary drafting remain planned. Q&A retrieves original document text within one matter. It does not treat edited review records as source truth or search across separate matters. Conflicting statements remain evidence to inspect.
+Entity resolution, automatic conflict reconciliation and fact-summary drafting remain planned. The timeline supports explicit user-selected calendar-day arithmetic, not automatic legal deadline determination. Q&A retrieves original document text within one matter. It does not treat edited review records as source truth or search across separate matters. Conflicting statements remain evidence to inspect.
 
 ## Quick start from the download
 
@@ -47,7 +48,7 @@ The original workspace already contains a `.venv` that uses the bundled Codex Py
 
 After dependencies are installed, macOS users can also double-click `启动律脉.command` to start the server. This launcher does not initialize Git.
 
-When upgrading an existing installation, stop the running service, install the updated dependencies, and restart it. Startup adds any missing review and Q&A tables to the existing database without replacing matters, documents, or original files. Keep the existing `data/` directory. Do not run different application versions against the same data directory simultaneously.
+When upgrading an existing installation, stop the running service, install the updated dependencies, and restart it. Startup adds any missing review, Q&A, timeline and calendar-export tables to the existing database without replacing matters, documents, or original files. Keep the existing `data/` directory. Do not run different application versions against the same data directory simultaneously.
 
 ## What the prototype does
 
@@ -80,7 +81,7 @@ Candidate and edit payloads are validated with Pydantic. Date normalized values 
 
 Exact repeated candidates are skipped without overwriting human edits or restoring removed records. Different wording or sources may produce separate candidates. Original extraction values and citation snapshots remain available after edits. Concurrent edits from an outdated editor return a conflict instead of overwriting a newer revision.
 
-If reparsing changes a cited source unit, its location, or extraction method, affected confirmed records become uncertain and retain the old quotation. Unavailable citations cannot be confirmed. Re-extract and review a new record, then remove the superseded entry. Unchanged reparsing preserves confirmation. Only confirmed records with currently valid sources have `eligible: true`; a future drafting/calendar module must use that property rather than status alone.
+If reparsing changes a cited source unit, its location, or extraction method, affected confirmed records become uncertain and retain the old quotation. Unavailable citations cannot be confirmed. Re-extract and review a new record, then remove the superseded entry. Unchanged reparsing preserves confirmation. Only confirmed records with currently valid sources have `eligible: true`; the timeline/calendar module checks that property for linked facts, and a future drafting module must do the same.
 
 ### Optional GLM extraction and Q&A
 
@@ -117,6 +118,33 @@ Retrieval uses normalized Chinese character bigrams/trigrams, numeric terms, mod
 
 This small lexical baseline still misses paraphrases and some relevant context; generic terms can retrieve irrelevant passages. It does not guarantee that all conflicting evidence is present. The included development questions informed one ranking revision, so their results must not be presented as held-out performance. [Design, remaining failures and verification](docs/stage3-qa.md).
 
+## Timeline, to-dos and calendar export
+
+Open **时间线与待办** after extracting information in **事实审核**. Click **从信息生成建议** to create pending timeline events from date facts and undated to-dos from open questions. Suggestions do not confirm themselves, even when a source fact has already been reviewed. Repeating generation preserves existing edits and exclusions.
+
+For each sourced item:
+
+1. Click its quotation and check the original. Use **审核来源信息** to confirm the linked fact.
+2. Click **修改** to name the event or task, select its date meaning, and record the date basis. Distinguish an event that happened, a proposal, a document date, an agreed deadline and a follow-up arrangement.
+3. Click **确认安排** and enter a review note. This confirms the arrangement separately from its supporting fact. An undated task can be accepted as work to do, but it cannot enter the calendar.
+4. Open **预览日程导出**. Review included items and exclusion reasons, select the items to export, then download the `.ics` file.
+
+Only confirmed items with complete dates, an explicit date meaning/basis, and still-eligible source facts can be exported. Editing an arrangement resets it to pending. Changing or unconfirming its supporting fact revokes the arrangement's confirmation. Stale preview requests are rejected on the server. Completed, excluded, uncertain, undated or source-invalid records cannot bypass these checks by calling the export route directly.
+
+Use **手动补充** for a personal follow-up or a missed event. Manual records without a linked fact are visibly labelled and require their own date basis and confirmation. Source-backed records retain exact quotations and review history. Different sources may still yield duplicate or conflicting suggestions; a lawyer must reconcile or exclude them.
+
+Yearless dates and relative deadlines remain unresolved. **按自然日计算** takes a manually verified base date and a signed day offset (base date = offset zero). It handles calendar arithmetic, including leap days, but does not apply business days, holidays, service rules or statutory deadline rules. Missing inputs produce no calendar date. The reviewer must decide the appropriate basis and offset before confirming.
+
+The export uses all-day events, so it does not guess times or shift dates with a device time zone. To-dos become all-day follow-up events, not synchronized calendar tasks. Files include the matter name, item title, date basis, notes and source file locations; they do not send invitations or write to an external calendar. The implementation follows [RFC 5545](https://www.rfc-editor.org/rfc/rfc5545), with UTF-8 line folding, escaping, stable UIDs and exclusive next-day end dates. Client import behavior is not yet verified.
+
+**Exports are static snapshots.** Later changes or completion in MatterLoom do not update or delete previously imported calendar entries. Repeated imports may produce duplicates depending on the client. Use a separate test calendar if you choose to test an import.
+
+[Stage-four design and verification](docs/stage4-timeline.md) describes the schema, API, confirmation rules and remaining checks. `scripts/check_timeline.py` uses temporary fictional data and writes its report plus two demonstration calendar files under `work/stage4/sample-check/`. Its confirmation steps are simulated test actions, not real lawyer decisions.
+
+### First lawyer feedback session
+
+The first real feedback session has **not happened yet**. The [participant task guide](docs/feedback-session.md), [facilitator notes](evaluation/stage4/facilitator-notes.md) and [blank feedback sheet](evaluation/stage4/feedback-template.csv) are ready. Use the fictional matters for a 30–40 minute session with your father, recording time, assistance, errors and actual edits. All feedback rows start as `not_started`; no feedback or efficiency results have been invented.
+
 ## Optional OCR on macOS
 
 An Apple Vision adapter is provided for local recognition without an external model API. It requires the macOS Swift compiler:
@@ -143,6 +171,7 @@ Without a working OCR engine, disable scan recognition and begin with text-based
 | Fact extraction | Local rules; optional, explicitly enabled GLM JSON output |
 | Validation and review | Pydantic; source hashes; SQLite revision history |
 | Retrieval and Q&A | Chinese BM25; bounded source context; optional GLM; saved answer snapshots and feedback |
+| Timeline and calendar | Reviewed events/tasks; source invalidation; all-day iCalendar snapshots |
 | Sample generation | ReportLab and python-docx |
 
 The initial plan proposed Streamlit and Docling. Those dependencies could not be installed in the implementation environment, so this prototype uses the available components above. It has not established that this stack outperforms the original proposal. See [implementation decisions](docs/decisions.md) for the rationale and boundaries; that document is currently in Chinese.
@@ -156,9 +185,10 @@ The default workflow processes documents locally. External model processing occu
 .venv/bin/python scripts/check_samples.py
 .venv/bin/python scripts/check_extraction.py
 .venv/bin/python scripts/check_qa.py
+.venv/bin/python scripts/check_timeline.py
 ```
 
-Tests use temporary directories rather than personal workspace data. HTTP-handler tests exercise actual request and multipart-upload parsing without opening a listening port; they complement the browser checks recorded for this release.
+Tests use temporary directories rather than personal workspace data. HTTP-handler tests exercise actual request and multipart-upload parsing without opening a listening port; they complement earlier browser checks but do not establish that the new v0.4 browser flow works end to end.
 
 The [verification record](docs/verification.md), currently in Chinese, documents the implementation checks and remaining manual checks. The OCR adapter contract test uses a simulated recognition response and is not a measurement of real OCR quality.
 
@@ -177,12 +207,12 @@ This can make up to 28 GLM requests. Use a separate output folder to retain the 
 ## Repository layout
 
 ```text
-matterloom/             Persistence, parsing, extraction, review, retrieval, Q&A, server
+matterloom/             Persistence, parsing, review, retrieval, Q&A, timeline, calendar, server
 web/                    Browser interface
 samples/                Two fictional matter bundles and their manifest
-evaluation/             28 questions, reference answers, raw results and failure reports
+evaluation/             Q&A tests, timeline fixture results and blank lawyer-feedback records
 scripts/                Sample generation, validation, and OCR build tools
-tests/                  Data, extraction, review, retrieval, Q&A and HTTP-handler tests
+tests/                  Data, review, retrieval, Q&A, timeline/calendar and HTTP tests
 docs/                   Implementation decisions and verification record
 requirements.txt        Dependency version ranges
 requirements-lock.txt   Direct dependency versions used during verification

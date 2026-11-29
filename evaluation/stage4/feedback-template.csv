@@ -1,0 +1,7 @@
+﻿session_id,participant_alias,date,task_id,condition_manual_or_app,status,elapsed_seconds,completed_without_help,help_count,fields_changed,error_or_quote_location,severity,participant_words,improvement,client_if_calendar_imported
+,,,F01,app,not_started,,,,,,,,,
+,,,F02,app,not_started,,,,,,,,,
+,,,F03,app,not_started,,,,,,,,,
+,,,F04,app,not_started,,,,,,,,,
+,,,F05,app,not_started,,,,,,,,,
+,,,F06,app,not_started,,,,,,,,,

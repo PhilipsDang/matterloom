@@ -13,7 +13,7 @@ async function api(path, options = {}) {
 const post = (url, data) => api(url, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data)});
 function toast(message) { $('toast').textContent = message; $('toast').hidden = false; clearTimeout(toast.timer); toast.timer = setTimeout(() => $('toast').hidden = true, 5000); }
 function notice(message, success = false) { $('notice').textContent = message; $('notice').className = `notice${success ? ' success' : ''}`; $('notice').hidden = !message; }
-function busy(value) { state.busy = value; document.body.classList.toggle('busy', value); ['choose-files','reparse','use-ocr','new-matter','samples-button','extract-all','add-fact','extraction-mode','external-consent','qa-submit','qa-mode','qa-question','qa-consent','qa-history'].forEach(id => $(id).disabled = value); $('file-input').disabled = value; }
+function busy(value) { state.busy = value; document.body.classList.toggle('busy', value); ['choose-files','reparse','use-ocr','new-matter','samples-button','extract-all','add-fact','extraction-mode','external-consent','qa-submit','qa-mode','qa-question','qa-consent','qa-history','timeline-propose','timeline-add','timeline-export'].forEach(id => $(id).disabled = value); $('file-input').disabled = value; }
 function docUrl(suffix = '') { return `/api/matters/${state.matter.id}/documents/${state.doc.id}${suffix}`; }
 
 async function refreshMatters() {

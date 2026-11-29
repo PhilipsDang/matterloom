@@ -7,6 +7,7 @@
   <script src="/app.js" defer></script>
   <script src="/review.js" defer></script>
   <script src="/qa.js" defer></script>
+  <script src="/timeline.js" defer></script>
 </head>
 <body>
   <aside class="sidebar">
@@ -15,10 +16,10 @@
     <button class="primary new-matter" id="new-matter">＋ 新建事项</button>
     <div class="section-label">我的事项 <span id="matter-count">0</span></div>
     <nav id="matter-list" aria-label="事项列表"></nav>
-    <div class="sidebar-bottom"><span class="local-dot"></span> 本机工作空间 <span class="version">0.3</span><p>默认本机处理，模型功能需主动开启。</p><button class="subtle" id="samples-button">查看模拟案卷 <span>↗</span></button></div>
+    <div class="sidebar-bottom"><span class="local-dot"></span> 本机工作空间 <span class="version">0.4</span><p>默认本机处理，模型功能需主动开启。</p><button class="subtle" id="samples-button">查看模拟案卷 <span>↗</span></button></div>
   </aside>
   <main>
-    <header class="topbar"><span>个人知识库 <b>/</b> <span id="breadcrumb">事项材料</span></span><span class="phase">第三阶段 · 跨文件问答</span></header>
+    <header class="topbar"><span>个人知识库 <b>/</b> <span id="breadcrumb">事项材料</span></span><span class="phase">第四阶段 · 时间线与待办</span></header>
     <section class="page-heading"><div><p class="eyebrow">MATTER WORKSPACE</p><h1 id="matter-title">从一份材料，开始理清脉络。</h1><p id="matter-description">创建事项，汇集文件，让每一处原文都有迹可循。</p></div><span class="outline-label">本地原型</span></section>
     <section id="welcome" class="welcome">
       <div class="welcome-art" aria-hidden="true"><span></span><span></span><span></span><i></i></div>
@@ -29,7 +30,7 @@
     </section>
     <section id="workspace" hidden>
       <div class="metrics"><div><span>事项材料</span><strong id="stat-docs">0<small>份</small></strong></div><div><span>已解析完成</span><strong id="stat-ready">0<small>份</small></strong></div><div><span>需要留意</span><strong id="stat-review">0<small>份</small></strong></div><div><span>PDF 原文页数</span><strong id="stat-pages">0<small>页</small></strong></div></div>
-      <div class="workspace-toolbar"><div class="workspace-tabs"><button class="active-tab" id="materials-tab" aria-pressed="true">事项材料 <span id="tab-count">0</span></button><button id="facts-tab" aria-pressed="false">事实审核 <span id="facts-count">0</span></button><button id="qa-tab" aria-pressed="false">文件问答</button></div><label class="ocr-switch"><input type="checkbox" id="use-ocr" checked> 识别扫描件 <span id="ocr-status"></span></label></div>
+      <div class="workspace-toolbar"><div class="workspace-tabs"><button class="active-tab" id="materials-tab" aria-pressed="true">事项材料 <span id="tab-count">0</span></button><button id="facts-tab" aria-pressed="false">事实审核 <span id="facts-count">0</span></button><button id="qa-tab" aria-pressed="false">文件问答</button><button id="timeline-tab" aria-pressed="false">时间线与待办</button></div><label class="ocr-switch"><input type="checkbox" id="use-ocr" checked> 识别扫描件 <span id="ocr-status"></span></label></div>
       <section id="extraction-toolbar" class="extraction-toolbar" hidden>
         <div><p class="eyebrow">FROM SOURCE TO FACT</p><h2>把信息理清，把依据留下。</h2><p>先提取候选，再逐条核对。确认表示你已审核这条记录；主张仍需保留其归属。</p></div>
         <div class="extraction-controls"><label>提取方式<select id="extraction-mode"><option value="local">本地规则 · 无需 API</option value="glm">GLM 模型 · 需配置</option></select></label><button class="primary" id="extract-all">提取事项信息</button></div>
@@ -41,6 +42,14 @@
       <div id="progress-panel" class="progress-panel" hidden><div><span id="progress-message"></span><span id="progress-count"></span></div><progress id="upload-progress" max="1" value="0"></progress></div>
       <div id="notice" class="notice" role="status" hidden></div>
       <div class="document-layout" id="document-layout">
+        <section id="timeline-panel" class="timeline-panel" hidden>
+          <div class="panel-heading"><h2>理清先后，安排下一步。</h2></div>
+          <p class="timeline-intro">日期出现于材料，不代表事情已经发生。先审核来源，再确认事件性质与待办安排；只有已确认且日期完整的记录可以导出。</p>
+          <div class="timeline-controls"><button class="small-button" id="timeline-propose">从信息生成建议</button><button class="small-button" id="timeline-add">＋ 手动补充</button><button class="primary" id="timeline-export">预览日程导出</button></div>
+          <p id="timeline-summary" class="timeline-intro" role="status"></p>
+          <div class="timeline-filters"><label>内容<select id="timeline-kind"><option value="">全部</option><option value="event">时间线事件</option><option value="task">待办</option></select></label><label>状态<select id="timeline-status"><option value="active">未完成 / 未排除</option><option value="pending">待审核</option><option value="confirmed">已确认</option><option value="uncertain">不确定</option><option value="completed">已完成</option><option value="excluded">已排除</option><option value="all">全部</option></select></label></div>
+          <div id="timeline-list" aria-live="polite"></div>
+        </section>
         <section id="qa-panel" class="qa-panel" hidden>
           <div class="panel-heading"><h2>循着问题，找到依据。</h2></div>
           <p class="qa-intro">在当前事项的所有可用原文中查找。每次问题独立回答，请写明对象与日期；事实审核中的修改暂不参与问答。</p>
@@ -86,5 +95,18 @@
     <details id="original-details"><summary>首次提取内容</summary><pre id="original-fact"></pre></details>
     <p id="fact-error" class="error" role="alert"></p><div class="dialog-actions"><button type="button" id="cancel-fact" class="small-button">取消</button><button type="submit" id="save-fact" class="primary">保存</button></div></form></dialog>
   <dialog id="history-dialog"><p class="eyebrow">REVIEW HISTORY</p><h2>修改记录</h2><div id="fact-history"></div><div class="dialog-actions"><button id="close-history" class="small-button">关闭</button></div></dialog>
+  <dialog id="timeline-dialog"><form id="timeline-form"><p class="eyebrow">TIMELINE & FOLLOW-UP</p><h2 id="timeline-dialog-title">编辑安排</h2><p class="dialog-intro">保存修改会退回待审核；确认安排是另一个步骤。人工指定日期需写明依据。</p>
+    <div class="timeline-form-grid"><label>类别<select id="time-kind"><option value="event">时间线事件</option><option value="task">待办</option></select></label><label>负责人 <span class="muted">选填</span><input id="time-owner" maxlength="100"></label></div>
+    <label>标题<input id="time-title" required maxlength="140"></label><label>内容说明<textarea id="time-description" maxlength="2000" rows="3"></textarea></label>
+    <label id="time-source-label">关联来源信息 <span class="muted">可选；无来源时标为人工记录</span><select id="time-source"></select></label>
+    <label>原文日期表述<input id="time-date-text" maxlength="300" placeholder="保留原文，如“10月18日”或“收到通知后15日”"></label>
+    <div class="timeline-form-grid"><label>日期来源<select id="time-date-kind"><option value="unknown">日期待补充</option><option value="explicit">原文明确日期</option><option value="relative">相对期限，尚未核算</option><option value="manual">人工指定日期</option><option value="calculated">按自然日计算</option></select></label><label>日期性质<select id="time-date-role"><option value="unresolved">性质待核实</option><option value="occurred">已发生事件</option><option value="planned">计划 / 单方提议</option><option value="deadline">文件约定期限</option><option value="document_date">文件记载日期</option><option value="followup">人工跟进安排</option></select></label></div>
+    <label id="time-date-label">日历日期 <span class="muted">未知留空，不会导出</span><input id="time-date" type="date" min="1000-01-01" max="9998-12-31"></label>
+    <div id="time-calculation" hidden><div class="timeline-form-grid"><label>已核实的起算日<input id="time-base-date" type="date" min="1000-01-01" max="9998-12-31"></label><label>自然日偏移<input id="time-offset" type="number" min="-3660" max="3660" step="1" placeholder="如 7 或 -2"></label></div><p class="timeline-help">起算日为偏移 0；保存时计算结果。缺少起算日或天数则保留无日期。不计算工作日、节假日顺延或法定期限。</p></div>
+    <label>日期依据与待核实处<textarea id="time-basis" maxlength="1600" rows="3" placeholder="说明日期对应的事项、来源；若为计算日期，说明起算依据和偏移理由。"></textarea></label>
+    <p id="timeline-form-error" class="error" role="alert"></p><div class="dialog-actions"><button class="small-button" id="timeline-cancel" type="button">取消</button><button class="primary" id="timeline-save" type="submit">保存为待审核</button></div></form></dialog>
+  <dialog id="timeline-action-dialog"><form id="timeline-action-form"><p class="eyebrow">REVIEW ARRANGEMENT</p><h2 id="time-action-title"></h2><div id="time-action-detail" class="edit-evidence"></div><p id="time-action-help" class="dialog-intro"></p><label>审核备注 / 操作说明<textarea id="time-action-note" maxlength="1600" rows="3"></textarea></label><p id="time-action-error" class="error" role="alert"></p><div class="dialog-actions"><button class="small-button" id="time-action-cancel" type="button">取消</button><button class="primary" id="time-action-submit" type="submit">保存</button></div></form></dialog>
+  <dialog id="calendar-dialog"><p class="eyebrow">CONFIRMED DATES ONLY</p><h2>导出前，再核对一次。</h2><p class="dialog-intro">导出为全天日历事件；待办日期作为全天跟进提醒。下载不会写入外部日历。这是一次性快照，后续修改不会同步，重复导入也可能重复。</p><div id="calendar-preview"></div><details><summary id="calendar-excluded-title"></summary><div id="calendar-excluded"></div></details><p id="calendar-error" class="error" role="alert"></p><div class="dialog-actions"><button class="small-button" id="calendar-close">关闭</button><button class="primary" id="calendar-download">下载所选 .ics 文件</button></div></dialog>
+  <dialog id="timeline-history-dialog"><p class="eyebrow">ARRANGEMENT HISTORY</p><h2>安排修改记录</h2><div id="timeline-history"></div><div class="dialog-actions"><button class="small-button" id="timeline-history-close">关闭</button></div></dialog>
   <div id="toast" class="toast" role="status" hidden></div>
 </body></html>

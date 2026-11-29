@@ -47,3 +47,9 @@ To regenerate the documents, run this command from the project root after instal
 ```
 
 Reference answers live in `evaluation/`, outside the imported sample collection. They must not be included as retrieval material. The DOCX fixtures use Songti SC; install an appropriate Chinese font when reviewing their layout on another machine.
+
+## Timeline and feedback exercises
+
+Version 0.4 uses these same fixtures to test date proposals, unresolved dates, reviewed follow-up tasks and calendar export. After local extraction, generate suggestions in **时间线与待办**. They start pending; none is automatically exportable. The departure notice's proposed date must remain distinct from the suggested handover date and any unknown termination date.
+
+The [first feedback-session guide](../docs/feedback-session.md) uses only these fictional materials. Reference answers and facilitator notes remain outside the imported document collection. Automated fixture confirmations are labelled test actions, not lawyer feedback.
