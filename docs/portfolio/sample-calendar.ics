@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//MatterLoom//Reviewed Calendar 0.4//ZH
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:056b4eff99bc4f62be7efe57672f1d02@matterloom.local
+DTSTAMP:20261203T041305Z
+SEQUENCE:3
+DTSTART;VALUE=DATE:20261022
+DTEND;VALUE=DATE:20261023
+SUMMARY:设备采购 · 撰写演示 · [已发生] 付款日期：2026年1
+ 0月22日 · 第二笔付款回单记载付款日期为2026年10月22日
+ 。
+DESCRIPTION:本地规则识别的候选，请核对上下文及信息归属
+ 。\n日期性质：已发生\n日期来源：原文明确日期\n日期
+ 依据：模拟付款回单日期\n负责人：未指定\n审核备注：
+ 模拟案卷核对\n来源：A06_两笔付款回单汇总.pdf · 文件第
+  2 页\n本文件为已确认安排的静态快照，后续修改不会自
+ 动同步。
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+CLASS:PRIVATE
+END:VEVENT
+END:VCALENDAR

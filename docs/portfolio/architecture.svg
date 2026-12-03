@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="640" viewBox="0 0 1024 640" role="img" aria-labelledby="title desc">
+<title id="title">How MatterLoom connects a file to a reviewed output</title>
+<desc id="desc">A local Python server parses PDFs and Word documents. A matter index stores source locations. Retrieval returns citations. Fact review leads to draft summaries and separately confirmed calendar items.</desc>
+<defs><marker id="tip" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#43796d"/></marker></defs>
+<style>text{font-family:Arial,Helvetica,sans-serif;fill:#19362f}.h{font-size:18px;font-weight:700}.p{font-size:15px}.k{font-size:12px;letter-spacing:1.8px;fill:#407164;font-weight:700}</style>
+<rect width="1024" height="640" rx="16" fill="#f4f4eb"/>
+<text x="30" y="34" class="k">MATTERLOOM   /   LOCAL ARCHITECTURE</text>
+<text x="30" y="78" font-size="32" font-weight="700">From a file to a reviewed output</text>
+<rect x="30" y="113" width="264" height="105" rx="10" fill="#fffefa" stroke="#b8c9bd"/>
+<text x="46" y="143" class="h">Matter workspace</text>
+<text x="46" y="169" class="p">Browser UI on localhost</text>
+<text x="46" y="189" class="p">Python HTTP server</text>
+<rect x="348" y="113" width="284" height="105" rx="10" fill="#fffefa" stroke="#b8c9bd"/>
+<text x="364" y="143" class="h">Read original files</text>
+<text x="364" y="169" class="p">PDF pages · Word paragraphs</text>
+<text x="364" y="189" class="p">Word table cells · optional OCR</text>
+<rect x="688" y="113" width="306" height="105" rx="10" fill="#fffefa" stroke="#b8c9bd"/>
+<text x="704" y="143" class="h">Store by matter</text>
+<text x="704" y="169" class="p">Original files on disk</text>
+<text x="704" y="189" class="p">SQLite records + source locations</text>
+<path d="M294 166H342" fill="none" stroke="#43796d" stroke-width="2" marker-end="url(#tip)"/>
+<path d="M632 166H682" fill="none" stroke="#43796d" stroke-width="2" marker-end="url(#tip)"/>
+<path d="M840 218V243H178V272" fill="none" stroke="#43796d" stroke-width="2" marker-end="url(#tip)"/>
+<path d="M840 243H518V272" fill="none" stroke="#43796d" stroke-width="2" marker-end="url(#tip)"/>
+<rect x="30" y="279" width="296" height="104" rx="10" fill="#fffefa" stroke="#b8c9bd"/>
+<text x="46" y="309" class="h">Find passages</text>
+<text x="46" y="335" class="p">Chinese lexical search</text>
+<text x="46" y="355" class="p">Include adjacent table cells</text>
+<rect x="368" y="279" width="300" height="104" rx="10" fill="#fffefa" stroke="#b8c9bd"/>
+<text x="384" y="309" class="h">Extract candidates</text>
+<text x="384" y="335" class="p">Local rules + Pydantic validation</text>
+<text x="384" y="355" class="p">Keep quotes and uncertainty</text>
+<rect x="714" y="279" width="280" height="104" rx="10" fill="#fffefa" stroke="#b8c9bd"/>
+<text x="730" y="309" class="h">Optional GLM API</text>
+<text x="730" y="335" class="p">Extraction or synthesis</text>
+<text x="730" y="355" class="p">User enables external transfer</text>
+<path d="M714 332H668" stroke-dasharray="5 4" stroke="#69887d" fill="none"/>
+<path d="M178 383V424" fill="none" stroke="#43796d" stroke-width="2" marker-end="url(#tip)"/>
+<path d="M518 383V424" fill="none" stroke="#43796d" stroke-width="2" marker-end="url(#tip)"/>
+<path d="M657 383V401H846V424" fill="none" stroke="#43796d" stroke-width="2" marker-end="url(#tip)"/>
+<rect x="30" y="431" width="296" height="105" rx="10" fill="#fffefa" stroke="#b8c9bd"/>
+<text x="46" y="461" class="h">Cited Q&amp;A</text>
+<text x="46" y="487" class="p">Open the exact page or cell</text>
+<text x="46" y="507" class="p">Local mode returns excerpts</text>
+<rect x="368" y="431" width="300" height="105" rx="10" fill="#fffefa" stroke="#b8c9bd"/>
+<text x="384" y="461" class="h">Review facts</text>
+<text x="384" y="487" class="p">Inspect, edit, flag or confirm</text>
+<text x="384" y="507" class="p">Keep a versioned review history</text>
+<rect x="714" y="431" width="280" height="105" rx="10" fill="#fffefa" stroke="#b8c9bd"/>
+<text x="730" y="461" class="h">Review timeline items</text>
+<text x="730" y="487" class="p">Date and open-question proposals</text>
+<text x="730" y="507" class="p">Review date basis and confirm</text>
+<path d="M518 536V557" fill="none" stroke="#43796d" stroke-width="2" marker-end="url(#tip)"/>
+<path d="M854 536V557" fill="none" stroke="#43796d" stroke-width="2" marker-end="url(#tip)"/>
+<rect x="368" y="564" width="300" height="60" rx="10" fill="#fffefa" stroke="#b8c9bd"/>
+<text x="384" y="594" class="h">Editable summary → DOCX</text>
+<rect x="714" y="564" width="280" height="60" rx="10" fill="#fffefa" stroke="#b8c9bd"/>
+<text x="730" y="594" class="h">Confirmed dates → ICS</text>
+<text x="30" y="594" class="p">Matter scope applies throughout.</text>
+</svg>

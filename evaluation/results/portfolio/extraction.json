@@ -1,0 +1,182 @@
+{
+  "mode": "local",
+  "ocr": false,
+  "meaning": "Operational checks and literal mention probes; not precision, recall, legal correctness, or lawyer feedback.",
+  "matters": [
+    {
+      "key": "purchase",
+      "files": [
+        {
+          "file": "A01_设备买卖合同.pdf",
+          "status": "ready",
+          "candidates": 20
+        },
+        {
+          "file": "A02_采购确认单.docx",
+          "status": "ready",
+          "candidates": 8
+        },
+        {
+          "file": "A03_送货签收单.pdf",
+          "status": "unavailable",
+          "reason": "没有可提取的文字。请先完成 OCR，或根据原件另行补充文字材料。"
+        },
+        {
+          "file": "A04_质量问题沟通记录.pdf",
+          "status": "ready",
+          "candidates": 9
+        },
+        {
+          "file": "A05_阶段对账单.docx",
+          "status": "ready",
+          "candidates": 8
+        },
+        {
+          "file": "A06_两笔付款回单汇总.pdf",
+          "status": "ready",
+          "candidates": 18
+        },
+        {
+          "file": "A07_催款函.pdf",
+          "status": "ready",
+          "candidates": 7
+        },
+        {
+          "file": "A08_电话沟通纪要.docx",
+          "status": "ready",
+          "candidates": 6
+        }
+      ],
+      "candidate_count": 76,
+      "kinds": {
+        "date": 18,
+        "event": 24,
+        "organization": 14,
+        "amount": 12,
+        "person": 3,
+        "claim": 3,
+        "question": 2
+      },
+      "all_quotes_located": true,
+      "all_pending": true,
+      "rerun_added_zero": true,
+      "literal_probes": [
+        {
+          "file_prefix": "A01",
+          "normalized_value": "CNY 100000",
+          "found": true
+        },
+        {
+          "file_prefix": "A01",
+          "normalized_value": "2026-10-20",
+          "found": true
+        },
+        {
+          "file_prefix": "A04",
+          "normalized_value": "CNY 10000",
+          "found": true
+        },
+        {
+          "file_prefix": "A05",
+          "normalized_value": "CNY 60000",
+          "found": true
+        },
+        {
+          "file_prefix": "A06",
+          "normalized_value": "CNY 40000",
+          "found": true
+        },
+        {
+          "file_prefix": "A06",
+          "normalized_value": "CNY 20000",
+          "found": true
+        }
+      ]
+    },
+    {
+      "key": "employment",
+      "files": [
+        {
+          "file": "B01_劳动合同.pdf",
+          "status": "ready",
+          "candidates": 8
+        },
+        {
+          "file": "B02_录用通知.docx",
+          "status": "ready",
+          "candidates": 6
+        },
+        {
+          "file": "B03_月度考勤表.pdf",
+          "status": "ready",
+          "candidates": 6
+        },
+        {
+          "file": "B04_工资明细表.pdf",
+          "status": "ready",
+          "candidates": 8
+        },
+        {
+          "file": "B05_工资到账记录.pdf",
+          "status": "ready",
+          "candidates": 8
+        },
+        {
+          "file": "B06_离职通知.docx",
+          "status": "ready",
+          "candidates": 8
+        },
+        {
+          "file": "B07_人事及主管沟通记录.pdf",
+          "status": "ready",
+          "candidates": 9
+        },
+        {
+          "file": "B08_工作交接确认单.pdf",
+          "status": "unavailable",
+          "reason": "没有可提取的文字。请先完成 OCR，或根据原件另行补充文字材料。"
+        }
+      ],
+      "candidate_count": 53,
+      "kinds": {
+        "organization": 6,
+        "person": 3,
+        "date": 18,
+        "event": 14,
+        "amount": 7,
+        "question": 4,
+        "claim": 1
+      },
+      "all_quotes_located": true,
+      "all_pending": true,
+      "rerun_added_zero": true,
+      "literal_probes": [
+        {
+          "file_prefix": "B01",
+          "normalized_value": "CNY 8000",
+          "found": true
+        },
+        {
+          "file_prefix": "B04",
+          "normalized_value": "CNY 7600",
+          "found": true
+        },
+        {
+          "file_prefix": "B04",
+          "normalized_value": "CNY 700",
+          "found": true
+        },
+        {
+          "file_prefix": "B05",
+          "normalized_value": "CNY 6900",
+          "found": true
+        },
+        {
+          "file_prefix": "B06",
+          "normalized_value": "2026-10-15",
+          "found": true
+        }
+      ]
+    }
+  ]
+}
