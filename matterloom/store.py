@@ -48,6 +48,8 @@ class Store:
             init_qa_schema(db)
             from .timeline import init_schema as init_timeline_schema
             init_timeline_schema(db)
+            from .drafting import init_schema as init_drafts
+            init_drafts(db)
 
     @contextmanager
     def db(self):

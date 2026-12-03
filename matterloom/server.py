@@ -17,6 +17,7 @@ from .store import MAX_FILE_BYTES, Store
 from .review import ConflictError, Review
 from .qa import QA
 from .timeline import Timeline
+from .drafting import Drafts
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -25,6 +26,7 @@ def make_handler(store):
     review = Review(store)
     qa = QA(store)
     timeline = Timeline(store)
+    drafts = Drafts(store)
     class Handler(BaseHTTPRequestHandler):
         def reply(self, status, data, kind="application/json; charset=utf-8", filename=None):
             payload = json.dumps(data, ensure_ascii=False).encode() if kind.startswith("application/json") else data
@@ -62,7 +64,7 @@ def make_handler(store):
             if method == "POST" and self.headers.get("X-MatterLoom") != "1":
                 return self.reply(403, {"error": "请求校验失败。"})
             path = urlsplit(self.path).path
-            if method == "GET" and path in {"/", "/app.js", "/review.js", "/qa.js", "/timeline.js", "/style.css", "/mark.svg"}:
+            if method == "GET" and path in {"/", "/app.js", "/review.js", "/qa.js", "/timeline.js", "/draft.js", "/style.css", "/mark.svg"}:
                 asset = ROOT / "web" / ("index.html" if path == "/" else path[1:])
                 return self.reply(200, asset.read_bytes(), mimetypes.guess_type(str(asset))[0] or "text/plain")
             if method == "GET" and path == "/api/matters":
@@ -94,6 +96,17 @@ def make_handler(store):
                     raise LookupError("模拟文件不存在。")
                 sample = ROOT / "samples" / case["key"] / item["name"]
                 return self.reply(200, store.ingest(matter["id"], item["name"], sample.read_bytes(), data.get("ocr", True) is True))
+            draft_match = re.fullmatch(r"/api/matters/([a-f0-9]{32})/draft(?:/(generate|edit|revise|export))?", path)
+            if draft_match:
+                matter_id, action = draft_match.groups()
+                if method == "GET" and not action:
+                    return self.reply(200, drafts.handle(matter_id, "read"))
+                if method == "POST" and action:
+                    result = drafts.handle(matter_id, action, self.json_body())
+                    if action == "export":
+                        return self.reply(200, result, "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "事实摘要.docx")
+                    return self.reply(200, result)
+                raise LookupError("页面不存在。")
             time_match = re.fullmatch(r"/api/matters/([a-f0-9]{32})/timeline(?:/(propose|export-preview|export|[a-f0-9]{32})(?:/(confirm|state|refresh|history))?)?", path)
             if time_match:
                 matter_id, item_id, action = time_match.groups()

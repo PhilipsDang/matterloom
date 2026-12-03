@@ -2,15 +2,15 @@
 
 **Trace the facts. Build lasting legal knowledge.**
 
-MatterLoom is a local workspace for organizing Chinese legal matter documents. It supports matter creation, multiple-file uploads, original-file storage, page-by-page PDF viewing, structured information review, matter-scoped cross-document retrieval with traceable quotations, reviewed timelines and to-dos, and confirmed-date calendar export. The interface and sample materials are in Chinese.
+MatterLoom is a local workspace for organizing Chinese legal matter documents. It supports matter creation, multiple-file uploads, original-file storage, page-by-page PDF viewing, structured information review, matter-scoped cross-document retrieval with traceable quotations, reviewed timelines and to-dos, confirmed-date calendar export, and editable fact summaries with Word export. The interface and sample materials are in Chinese.
 
 ## Project status
 
-Version: **0.4.0**. This is a single-user development prototype.
+Version: **0.5.0**. This is a single-user development prototype.
 
-- Implemented: document ingestion and viewing; structured extraction and review; cross-document Chinese keyword retrieval; optional GLM answers with validated source quotations; question history and JSON export; timeline/to-do suggestions, explicit confirmation, revision history, and .ics calendar export.
+- Implemented: document ingestion and viewing; structured extraction and review; cross-document Chinese keyword retrieval; optional GLM answers with validated source quotations; question history and JSON export; timeline/to-do review, calendar export, and interactive fact-summary drafting.
 - Included: **16 fictional sample documents** across two matters: 11 PDFs, including two image-only scans, and five DOCX files.
-- Verification: **103 automated tests passed** (73 existing + 30 new timeline/calendar tests). JavaScript syntax and page-element checks passed. The v0.3 browser workflow was previously verified; **the new v0.4 browser flow has not yet been verified**, because this session blocked local server startup. Actual calendar-client import also remains untested.
+- **107 automated tests passed.** The December 2 fictional demonstration exercised multipart upload, cited Q&A, source review, task confirmation, calendar export and Word drafting through the running service. An in-app browser check applied a revision to the prepared summary and downloaded its Word file. Calendar-client import and lawyer feedback remain pending.
 - Timeline fixture checks: **42 pending suggestions** across the two matters, initially **zero exportable**. A clearly labelled automated procedure confirmed and exported two records per matter, then edited one and verified that only the other remained exportable. These simulated actions are not lawyer feedback. [Fixture results](evaluation/stage4/sample-check.json).
 - Local extraction: **129 pending candidates** from 14 readable sample documents; every stored quotation was found in its referenced source. Eleven predefined literal amount/date probes were found. These are operational checks, not precision, recall, or semantic correctness scores.
 - Q&A development benchmark: **28 questions**, **39/42 readable source locations** retrieved (**36/42** in the initial run); **39/44** when two unavailable scan locations are included. **236 quotations** were checked verbatim. These are source-location checks, not answer-accuracy or semantic-support scores. [Results and observed failures](evaluation/results/local/report.md).
@@ -19,7 +19,7 @@ Version: **0.4.0**. This is a single-user development prototype.
 - OCR: the optional Apple Vision helper compiled, but actual recognition failed in the implementation environment. Chinese OCR is not yet verified.
 - Start the local preview in your own terminal with `sh run.sh`, or use the macOS launcher. The restricted implementation session could not start the v0.4 server. A local Git repository exists in the original workspace; the downloadable archive does not include Git metadata.
 
-Entity resolution, automatic conflict reconciliation and fact-summary drafting remain planned. The timeline supports explicit user-selected calendar-day arithmetic, not automatic legal deadline determination. Q&A retrieves original document text within one matter. It does not treat edited review records as source truth or search across separate matters. Conflicting statements remain evidence to inspect.
+Entity resolution and automatic conflict reconciliation remain planned. The timeline supports explicit user-selected calendar-day arithmetic, not automatic legal deadline determination. Q&A retrieves original document text within one matter. It does not treat edited review records as source truth or search across separate matters. Conflicting statements remain evidence to inspect.
 
 ## Quick start from the download
 
@@ -81,7 +81,7 @@ Candidate and edit payloads are validated with Pydantic. Date normalized values 
 
 Exact repeated candidates are skipped without overwriting human edits or restoring removed records. Different wording or sources may produce separate candidates. Original extraction values and citation snapshots remain available after edits. Concurrent edits from an outdated editor return a conflict instead of overwriting a newer revision.
 
-If reparsing changes a cited source unit, its location, or extraction method, affected confirmed records become uncertain and retain the old quotation. Unavailable citations cannot be confirmed. Re-extract and review a new record, then remove the superseded entry. Unchanged reparsing preserves confirmation. Only confirmed records with currently valid sources have `eligible: true`; the timeline/calendar module checks that property for linked facts, and a future drafting module must do the same.
+If reparsing changes a cited source unit, its location, or extraction method, affected confirmed records become uncertain and retain the old quotation. Unavailable citations cannot be confirmed. Re-extract and review a new record, then remove the superseded entry. Unchanged reparsing preserves confirmation. Only confirmed records with currently valid sources have `eligible: true`; the timeline/calendar module checks that property for linked facts, and draft generation and export check the source facts as well.
 
 ### Optional GLM extraction and Q&A
 
@@ -117,6 +117,19 @@ The coverage notice lists unreadable files and partial parsing. If a model claim
 Retrieval uses normalized Chinese character bigrams/trigrams, numeric terms, modest query expansion and BM25 ranking. Normalization never changes stored quotes. It scores the entire readable matter, chooses up to eight passages across multiple files (up to three per file and one per table row), then includes ordinary DOCX row/header neighbors. The final context is capped at 16 passages / 9,000 characters. Each passage is at most 700 characters with 100-character overlap. Limits are explicit: 20,000 source units, two million characters and 10,000 passages per matter. Unsupported scale raises an error instead of silently omitting documents. No embedding model or vector database is required yet.
 
 This small lexical baseline still misses paraphrases and some relevant context; generic terms can retrieve irrelevant passages. It does not guarantee that all conflicting evidence is present. The included development questions informed one ranking revision, so their results must not be presented as held-out performance. [Design, remaining failures and verification](docs/stage3-qa.md).
+
+## Demo: from upload to reviewed fact summary
+
+1. Create a purchase matter and upload A01 (contract), A05 (interim statement) and A06 (two payment receipts) from the fictional purchase bundle.
+2. Open **文件问答**, ask which dates and amounts appear in the receipts, then click the second payment citation. Compare the 20,000 yuan payment with A06 page 2.
+3. In **事实审核**, run local extraction. Check the contract total, the second payment amount and its date against the original pages. Edit the values into clear statements with attribution, then confirm those three records. The draft uses the reviewed wording.
+4. In **时间线与待办**, generate suggestions, review the role of the second payment date and confirm the arrangement. Add a follow-up to check whether the statement includes the additional payment. Leave its date open until the follow-up is scheduled.
+5. In **事实摘要**, choose the confirmed facts and generate the summary. Missing sections display **待补充**. Click a numbered source to inspect the original document.
+6. Enter **把金额记录放在最前面**, then **新增待补充：双方确认的对账记录**. Edit the title directly, save, and export Word. The editable document includes a numbered appendix with the quoted text and locations.
+
+Each matter has a current summary. Generation, typed instructions and direct edits create saved versions. The interface shows the latest 30 changes. Regeneration replaces the editor content. Export a copy before regenerating if you need an independently editable older version. Saving from an outdated version raises a conflict. Recheck any cited fact that changes or loses confirmation before exporting. Numbered references track the source snapshot. Lawyers should verify any prose they add by hand.
+
+Drafting works offline. Its three supported instruction forms move a named section to the beginning, delete a numbered entry, or append a missing-information item. Other edits can be made directly in the text. The prototype leaves unresolved payment balances and disputed deductions for review.
 
 ## Timeline, to-dos and calendar export
 

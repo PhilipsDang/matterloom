@@ -8,6 +8,7 @@
   <script src="/review.js" defer></script>
   <script src="/qa.js" defer></script>
   <script src="/timeline.js" defer></script>
+  <script src="/draft.js" defer></script>
 </head>
 <body>
   <aside class="sidebar">
@@ -16,10 +17,10 @@
     <button class="primary new-matter" id="new-matter">＋ 新建事项</button>
     <div class="section-label">我的事项 <span id="matter-count">0</span></div>
     <nav id="matter-list" aria-label="事项列表"></nav>
-    <div class="sidebar-bottom"><span class="local-dot"></span> 本机工作空间 <span class="version">0.4</span><p>默认本机处理，模型功能需主动开启。</p><button class="subtle" id="samples-button">查看模拟案卷 <span>↗</span></button></div>
+    <div class="sidebar-bottom"><span class="local-dot"></span> 本机工作空间 <span class="version">0.5</span><p>默认本机处理，模型功能需主动开启。</p><button class="subtle" id="samples-button">查看模拟案卷 <span>↗</span></button></div>
   </aside>
   <main>
-    <header class="topbar"><span>个人知识库 <b>/</b> <span id="breadcrumb">事项材料</span></span><span class="phase">第四阶段 · 时间线与待办</span></header>
+    <header class="topbar"><span>个人知识库 <b>/</b> <span id="breadcrumb">事项材料</span></span><span class="phase">事项工作台</span></header>
     <section class="page-heading"><div><p class="eyebrow">MATTER WORKSPACE</p><h1 id="matter-title">从一份材料，开始理清脉络。</h1><p id="matter-description">创建事项，汇集文件，让每一处原文都有迹可循。</p></div><span class="outline-label">本地原型</span></section>
     <section id="welcome" class="welcome">
       <div class="welcome-art" aria-hidden="true"><span></span><span></span><span></span><i></i></div>
@@ -30,7 +31,7 @@
     </section>
     <section id="workspace" hidden>
       <div class="metrics"><div><span>事项材料</span><strong id="stat-docs">0<small>份</small></strong></div><div><span>已解析完成</span><strong id="stat-ready">0<small>份</small></strong></div><div><span>需要留意</span><strong id="stat-review">0<small>份</small></strong></div><div><span>PDF 原文页数</span><strong id="stat-pages">0<small>页</small></strong></div></div>
-      <div class="workspace-toolbar"><div class="workspace-tabs"><button class="active-tab" id="materials-tab" aria-pressed="true">事项材料 <span id="tab-count">0</span></button><button id="facts-tab" aria-pressed="false">事实审核 <span id="facts-count">0</span></button><button id="qa-tab" aria-pressed="false">文件问答</button><button id="timeline-tab" aria-pressed="false">时间线与待办</button></div><label class="ocr-switch"><input type="checkbox" id="use-ocr" checked> 识别扫描件 <span id="ocr-status"></span></label></div>
+      <div class="workspace-toolbar"><div class="workspace-tabs"><button class="active-tab" id="materials-tab" aria-pressed="true">事项材料 <span id="tab-count">0</span></button><button id="facts-tab" aria-pressed="false">事实审核 <span id="facts-count">0</span></button><button id="qa-tab" aria-pressed="false">文件问答</button><button id="timeline-tab" aria-pressed="false">时间线与待办</button><button id="draft-tab" aria-pressed="false">事实摘要</button></div><label class="ocr-switch"><input type="checkbox" id="use-ocr" checked> 识别扫描件 <span id="ocr-status"></span></label></div>
       <section id="extraction-toolbar" class="extraction-toolbar" hidden>
         <div><p class="eyebrow">FROM SOURCE TO FACT</p><h2>把信息理清，把依据留下。</h2><p>先提取候选，再逐条核对。确认表示你已审核这条记录；主张仍需保留其归属。</p></div>
         <div class="extraction-controls"><label>提取方式<select id="extraction-mode"><option value="local">本地规则 · 无需 API</option value="glm">GLM 模型 · 需配置</option></select></label><button class="primary" id="extract-all">提取事项信息</button></div>
@@ -42,6 +43,19 @@
       <div id="progress-panel" class="progress-panel" hidden><div><span id="progress-message"></span><span id="progress-count"></span></div><progress id="upload-progress" max="1" value="0"></progress></div>
       <div id="notice" class="notice" role="status" hidden></div>
       <div class="document-layout" id="document-layout">
+        <section id="draft-panel" class="timeline-panel" hidden>
+          <div class="panel-heading"><h2>事实摘要</h2></div>
+          <div class="draft-controls">
+            <details id="draft-pick"><summary>选择已确认事实</summary><div id="draft-facts"></div></details>
+            <button id="draft-generate" class="small-button">生成事实摘要</button>
+            <p id="draft-message" role="status"></p>
+            <label for="draft-body">可编辑正文</label><textarea id="draft-body" rows="17" maxlength="400000"></textarea>
+            <div><button id="draft-save" class="small-button">保存正文</button> <button id="draft-export" class="primary">导出 Word</button></div>
+            <form id="draft-form"><label for="draft-command">用指令修改已保存的正文</label><input id="draft-command" maxlength="500" placeholder="例如：把金额记录放在最前面" required><button class="small-button">应用修改</button></form>
+            <p class="timeline-help">支持「把金额记录放在最前面」「删除第2条」「新增待补充：付款凭证」。你也可以直接修改上方正文。人工改写后请复核引用。</p>
+            <div id="draft-sources"></div><details><summary>修改记录</summary><ol id="draft-log"></ol></details>
+          </div>
+        </section>
         <section id="timeline-panel" class="timeline-panel" hidden>
           <div class="panel-heading"><h2>理清先后，安排下一步。</h2></div>
           <p class="timeline-intro">日期出现于材料，不代表事情已经发生。先审核来源，再确认事件性质与待办安排；只有已确认且日期完整的记录可以导出。</p>
